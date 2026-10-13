@@ -4,6 +4,27 @@ All notable changes to the [`tmforum`](https://pypi.org/project/tmforum/) packag
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (0.x — API may change between minor versions).
 
+## 0.32.0 — 2026-10-13
+
+Source spec: TMF671 Promotion Management v4.1.0 (Swagger 2.0; no v5 spec is available).
+
+First coverage of the Promotion Management API. Its only REST resource, `Promotion`, was
+missing; `PromotionRef`, `AttachmentRefOrValue`, `TimePeriod` and `EntityRef` were already
+present. The spec defines no enums: `promotionType`, `lifecycleStatus`, `criteriaOperator`
+and `actionType` list only suggested values, so they are plain strings. Fields the spec marks
+required are `Optional`, as everywhere else in the SDK.
+
+### Added
+
+- `Promotion` (CRUD, `promotionManagement/v4/promotion`). Fields: `id`, `href`, `name`,
+  `description`, `promotionType`, `lifecycleStatus`, `lastUpdate`, `validFor`,
+  `attachment` (`AttachmentRefOrValue`), `pattern`.
+- `PromotionPattern` — `id`, `name`, `description`, `priority`,
+  `criteriaGroupLogicalRelationship`, `validFor`, `action`, `criteriaGroup`.
+- `PromotionCriteriaGroup` — `id`, `groupName`, `criteriaLogicalRelationship`, `criteria`.
+- `PromotionCriteria` — `id`, `criteriaOperator`, `criteriaParameter`, `criteriaValue`.
+- `PromotionAction` — `id`, `actionType`, `actionValue`, `actionEntityRef` (`EntityRef`).
+
 ## 0.31.0 — 2026-09-24
 
 Source spec: TMF621 Trouble Ticket v5.0.1.

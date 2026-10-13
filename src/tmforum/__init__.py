@@ -19,7 +19,7 @@ import functools
 import logging
 from ._helpers import parse_response
 
-__version__ = "0.31.0"
+__version__ = "0.32.0"
 
 
 class FromDictError(ValueError):
@@ -8707,3 +8707,67 @@ class Process(Entity, BaseCRUDMixin):
     @classmethod
     def get_resource_path(cls, context: Context) -> str:
         return f"{context.api_base_url}/processManagement/v5/process"
+
+
+@dataclass(repr=False)
+class PromotionCriteria(Entity):
+    """A single condition of a promotion criteria group, e.g. ``productOffering = Gold`` (TMF671)."""
+
+    id: Optional[str] = None
+    criteriaOperator: Optional[str] = None
+    criteriaParameter: Optional[str] = None
+    criteriaValue: Optional[str] = None
+
+
+@dataclass(repr=False)
+class PromotionCriteriaGroup(Entity):
+    """A group of promotion criteria joined by ``criteriaLogicalRelationship`` (TMF671)."""
+
+    id: Optional[str] = None
+    groupName: Optional[str] = None
+    criteriaLogicalRelationship: Optional[str] = None
+    criteria: Optional[List[PromotionCriteria]] = field(default_factory=list)
+
+
+@dataclass(repr=False)
+class PromotionAction(Entity):
+    """The benefit granted when a promotion pattern's criteria are met (TMF671)."""
+
+    id: Optional[str] = None
+    actionType: Optional[str] = None
+    actionValue: Optional[str] = None
+    actionEntityRef: Optional[EntityRef] = None
+
+
+@dataclass(repr=False)
+class PromotionPattern(Entity):
+    """A rule of a promotion: criteria groups that, when satisfied, trigger actions (TMF671)."""
+
+    id: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[int] = None
+    criteriaGroupLogicalRelationship: Optional[str] = None
+    validFor: Optional[TimePeriod] = None
+    action: Optional[List[PromotionAction]] = field(default_factory=list)
+    criteriaGroup: Optional[List[PromotionCriteriaGroup]] = field(default_factory=list)
+
+
+@dataclass(repr=False)
+class Promotion(Entity, BaseCRUDMixin):
+    """A marketing promotion: patterns of criteria and the actions they trigger (TMF671)."""
+
+    id: Optional[str] = None
+    href: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
+    promotionType: Optional[str] = None
+    lifecycleStatus: Optional[str] = None
+    lastUpdate: Optional[str] = None
+    validFor: Optional[TimePeriod] = None
+    attachment: Optional[List[AttachmentRefOrValue]] = field(default_factory=list)
+    pattern: Optional[List[PromotionPattern]] = field(default_factory=list)
+
+    @classmethod
+    def get_resource_path(cls, context: Context) -> str:
+        return f"{context.api_base_url}/promotionManagement/v4/promotion"

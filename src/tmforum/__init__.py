@@ -19,7 +19,7 @@ import functools
 import logging
 from ._helpers import parse_response
 
-__version__ = "0.32.0"
+__version__ = "0.33.0"
 
 
 class FromDictError(ValueError):
@@ -931,6 +931,40 @@ class CategoryType(enum.Enum):
 class CapacityStatus(enum.Enum):
     PLANNED = "planned"
     ACTUAL = "actual"
+
+
+@enum.unique
+class CdrDirectionType(enum.Enum):
+    CHARGE = "charge"
+    REFUND = "refund"
+
+
+@enum.unique
+class CdrStatusType(enum.Enum):
+    SETTLEMENT = "settlement"
+    CHARGING = "charging"
+    CHARGED = "charged"
+
+
+@enum.unique
+class CdrTransactionInitialStateType(enum.Enum):
+    CHARGED = "charged"
+
+
+@enum.unique
+class CdrTransactionItemStateType(enum.Enum):
+    CHARGED = "charged"
+    BILLED = "billed"
+    PAID = "paid"
+    COMPLETED = "completed"
+
+
+@enum.unique
+class CdrTransactionStateType(enum.Enum):
+    CHARGED = "charged"
+    BILLED = "billed"
+    PAID = "paid"
+    COMPLETED = "completed"
 
 
 @enum.unique
@@ -8771,3 +8805,79 @@ class Promotion(Entity, BaseCRUDMixin):
     @classmethod
     def get_resource_path(cls, context: Context) -> str:
         return f"{context.api_base_url}/promotionManagement/v4/promotion"
+
+
+@dataclass(repr=False)
+class RatedCdr(Entity):
+    """The rating outcome of a CDR: tariff, rating date and taxed amounts (TMF735)."""
+
+    isBilled: Optional[bool] = None
+    offerTariffType: Optional[str] = None
+    ratingAmountType: Optional[str] = None
+    ratingDate: Optional[str] = None
+    isTaxExempt: Optional[bool] = None
+    productRef: Optional[ProductRef] = None
+    taxExcludedRatingAmount: Optional[Money] = None
+    taxIncludedRatingAmount: Optional[Money] = None
+    taxRate: Optional[float] = None
+
+
+@dataclass(repr=False)
+class Cdr(Entity):
+    """A charging data record with its rating details, carried by a CDR transaction item (TMF735)."""
+
+    cdrDate: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[CdrStatusType] = None
+    cdrType: Optional[str] = None
+    cdrCharacteristic: Optional[List[Characteristic]] = field(default_factory=list)
+    cdrDirectionType: Optional[CdrDirectionType] = None
+    relatedParty: Optional[RelatedPartyRefOrPartyRoleRef] = None
+    ratedCdr: Optional[List[RatedCdr]] = field(default_factory=list)
+    isBilled: Optional[bool] = None
+    offerTariffType: Optional[str] = None
+    ratingAmountType: Optional[str] = None
+    amount: Optional[Money] = None
+    ratingDate: Optional[str] = None
+    isTaxExempt: Optional[bool] = None
+    productRef: Optional[ProductRef] = None
+    taxExcludedRatingAmount: Optional[Money] = None
+    taxIncludedRatingAmount: Optional[Money] = None
+    taxRate: Optional[float] = None
+
+
+@dataclass(repr=False)
+class CdrTransactionItem(Entity):
+    """One item of a CDR transaction: its CDRs plus the bills and payments they led to (TMF735)."""
+
+    id: Optional[str] = None
+    action: Optional[ItemActionType] = None
+    cdr: Optional[List[Cdr]] = field(default_factory=list)
+    relatedParty: Optional[RelatedPartyRefOrPartyRoleRef] = None
+    bill: Optional[List[CustomerBillRef]] = field(default_factory=list)
+    payment: Optional[List[PaymentRef]] = field(default_factory=list)
+    state: Optional[CdrTransactionItemStateType] = None
+
+
+@dataclass(repr=False)
+class CdrTransaction(Entity, BaseCRUDMixin):
+    """A CDR transaction used to settle a revenue share between parties (TMF735)."""
+
+    id: Optional[str] = None
+    href: Optional[str] = None
+    relatedParty: Optional[List[RelatedPartyRefOrPartyRoleRef]] = field(
+        default_factory=list
+    )
+    state: Optional[CdrTransactionStateType] = None
+    requestedInitialState: Optional[CdrTransactionInitialStateType] = None
+    cancellationDate: Optional[str] = None
+    cancellationReason: Optional[str] = None
+    channel: Optional[List[RelatedChannel]] = field(default_factory=list)
+    note: Optional[List[Note]] = field(default_factory=list)
+    transactionItem: Optional[List[CdrTransactionItem]] = field(default_factory=list)
+    creationDate: Optional[str] = None
+    completionDate: Optional[str] = None
+
+    @classmethod
+    def get_resource_path(cls, context: Context) -> str:
+        return f"{context.api_base_url}/cdrTransactionManagement/v5/cdrTransaction"

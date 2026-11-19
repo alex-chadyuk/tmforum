@@ -4,6 +4,45 @@ All notable changes to the [`tmforum`](https://pypi.org/project/tmforum/) packag
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (0.x — API may change between minor versions).
 
+## 0.33.0 — 2026-11-19
+
+Source spec: TMF735 CDR Transaction Management v5.0.0.
+
+First coverage of the CDR Transaction Management API. Its only REST resource,
+`CdrTransaction`, was missing. The spec's `servers:` is the `https://serverRoot`
+placeholder and its example hrefs disagree (`CdrTransactionManagement/v5/CdrTransaction`,
+`cDRTransaction/v5/cDRTransaction`), so the path uses the majority domain in TMF's usual
+camelCase with the resource name from `paths:`. Notes on the spec:
+
+- `CdrCharacteristic` is `allOf: [Characteristic]` with no fields of its own, so
+  `Cdr.cdrCharacteristic` is typed `List[Characteristic]` and items resolve to their
+  concrete `@type` (e.g. `StringCharacteristic`). No `CdrCharacteristic` class is added.
+- `Cdr.relatedParty`, `Cdr.cdrDirectionType` and `CdrTransactionItem.relatedParty` carry
+  `minItems: 1` but are plain `$ref`s, and the examples send single objects, so they are
+  singular.
+- `requestedInitialState` declares `default: created`, which is not one of its enum's
+  values; it defaults to `None`.
+- The examples send `description` on `CdrTransaction` and `id` on `Cdr`, which no schema
+  declares. They are not fields; `from_dict` keeps them in `extra_attributes`, so they
+  round-trip.
+
+### Added
+
+- `CdrTransaction` (CRUD, `cdrTransactionManagement/v5/cdrTransaction`). Fields: `id`,
+  `href`, `relatedParty`, `state`, `requestedInitialState`, `cancellationDate`,
+  `cancellationReason`, `channel` (`RelatedChannel`), `note`, `transactionItem`,
+  `creationDate`, `completionDate`.
+- `CdrTransactionItem`: `id`, `action` (`ItemActionType`), `cdr`, `relatedParty`, `bill`
+  (`CustomerBillRef`), `payment` (`PaymentRef`), `state`.
+- `Cdr`: `cdrDate`, `description`, `status`, `cdrType`, `cdrCharacteristic`,
+  `cdrDirectionType`, `relatedParty`, `ratedCdr`, `amount`, plus the rating fields of
+  `RatedCdr`.
+- `RatedCdr`: `isBilled`, `offerTariffType`, `ratingAmountType`, `ratingDate`,
+  `isTaxExempt`, `productRef`, `taxExcludedRatingAmount`, `taxIncludedRatingAmount`,
+  `taxRate`.
+- Enums `CdrDirectionType`, `CdrStatusType`, `CdrTransactionInitialStateType`,
+  `CdrTransactionItemStateType`, `CdrTransactionStateType`.
+
 ## 0.32.0 — 2026-10-13
 
 Source spec: TMF671 Promotion Management v4.1.0 (Swagger 2.0; no v5 spec is available).

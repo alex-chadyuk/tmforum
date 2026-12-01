@@ -4,6 +4,28 @@ All notable changes to the [`tmforum`](https://pypi.org/project/tmforum/) packag
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (0.x — API may change between minor versions).
 
+## 0.34.0 — 2026-12-01
+
+Source spec: TMF937 Open Gateway Product Usage v5.0.0.
+
+First coverage of the Open Gateway Product Usage API. Its only REST resource,
+`exportJob` (GET only), was missing. The spec describes `OpenGatewayExportJob` as
+extending the generic ExportJob, so it subclasses the existing TMF634 `ExportJob`, the
+same way the TMF936 `OpenGateway*` classes subclass their base entities. Notes on the
+spec:
+
+- `contentType` (`application/gzip`) and `path` (`/productUsage`) are single-value
+  inline enums. They stay `str`, as on `ExportJob`.
+- `status` allows only `Succeeded`, which `JobStateType.SUCCEEDED` already covers, so
+  the inherited `JobStateType` is reused.
+- `errorLog` is inherited from `ExportJob` although TMF937 does not declare it. It
+  defaults to `None` and is not emitted by `to_dict`.
+
+### Added
+
+- `OpenGatewayExportJob(ExportJob)` with the new field `signature` (JWS of the
+  exported file). REST path `openGatewayProductUsage/v5/exportJob`.
+
 ## 0.33.0 — 2026-11-19
 
 Source spec: TMF735 CDR Transaction Management v5.0.0.

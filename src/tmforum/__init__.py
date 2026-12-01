@@ -19,7 +19,7 @@ import functools
 import logging
 from ._helpers import parse_response
 
-__version__ = "0.33.0"
+__version__ = "0.34.0"
 
 
 class FromDictError(ValueError):
@@ -6946,6 +6946,22 @@ class ExportJob(Entity, BaseCRUDMixin):
     @classmethod
     def get_resource_path(cls, context: Context) -> str:
         return f"{context.api_base_url}/resourceCatalog/v5/exportJob"
+
+
+@dataclass(repr=False)
+class OpenGatewayExportJob(ExportJob):
+    """ExportJob of ProductUsage records in the GSMA Open Gateway context.
+
+    Read-only in TMF937: ``contentType`` is always ``application/gzip``, ``path`` is
+    ``/productUsage``, ``status`` is ``Succeeded`` and ``url`` is an ``sftp://`` URL of
+    the exported file, whose JWS signature is carried in ``signature``.
+    """
+
+    signature: Optional[str] = None
+
+    @classmethod
+    def get_resource_path(cls, context: Context) -> str:
+        return f"{context.api_base_url}/openGatewayProductUsage/v5/exportJob"
 
 
 @dataclass(repr=False)
